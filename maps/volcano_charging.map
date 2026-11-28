@@ -1,0 +1,20 @@
+# Volcano & Solar Charging Detour Scenario (14x9)
+# Rovers start with 12 energy across volcanic lava trenches (L), requiring
+# autonomous detours to Solar Charging Pads (C) to replenish +12 energy before delivery.
+SIZE 14 9
+ENERGY 12
+ROVER 1 SLED
+ROVER 2 TRACKED
+ROVER 3 HOVER
+ROVER 4 JUMPER
+ROVER 5 ACROBAT
+MAP
+1.IIII..C..IIH
+..XK...X.....H
+2..K..C..K...H
+..X.~~~X.....H
+3..L..~..L...H
+..X....X.....H
+4..L.C.K..L..H
+..X...X......H
+5.K.L..C..IIIH

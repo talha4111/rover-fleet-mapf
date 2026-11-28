@@ -1,0 +1,17 @@
+# Classic Planetary Delivery Benchmark (12x8)
+# Demonstrates heterogeneous terrain interactions across 4 standard chassis types.
+SIZE 12 8
+ENERGY 20
+ROVER 1 SLED
+ROVER 2 TRACKED
+ROVER 3 HOVER
+ROVER 4 JUMPER
+MAP
+1.I.TTTT.IIH
+..IK.......H
+2.IK.IIX...H
+..I.K......H
+3...K..III.H
+.........T.H
+4.~~~~IIII.H
+..KKKK...T.H

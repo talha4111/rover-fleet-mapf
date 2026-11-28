@@ -1,0 +1,23 @@
+# Heterogeneous Fleet Warehouse & Hazard Logistics Map (18x11)
+# Stress-tests 6 rovers across all 5 chassis types, ballistic ice lanes,
+# cratered rocks, lava trenches, methane lakes, and solar charging hubs.
+SIZE 18 11
+ENERGY 24
+ROVER 1 SLED
+ROVER 2 TRACKED
+ROVER 3 HOVER
+ROVER 4 JUMPER
+ROVER 5 ACROBAT
+ROVER 6 HOVER
+MAP
+1.III..TT..C..IIIH
+..X..K....X......H
+2...K..I..C..K...H
+....X..~~.X......H
+3..~~~~.L...~..~~H
+..X......X.......H
+4..K..X..K..L....H
+.....C....X......H
+5.K.IIII..L.C.IIIH
+..T....X....T....H
+6...L..~~.L....~~H

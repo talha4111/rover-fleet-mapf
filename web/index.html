@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RoverFleet MAPF — Multi-Robot Path Planning &amp; Telemetry</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-group">
+      <div class="brand-logo" aria-hidden="true">RF</div>
+      <div>
+        <h1>RoverFleet <span class="accent">MAPF</span></h1>
+        <p id="appSubtitle" class="subtitle">Multi-Robot Path Planning &amp; Collision Avoidance (C++20)</p>
+      </div>
+    </div>
+
+    <div class="topbar-controls">
+      <div id="engineBadge" class="engine-badge offline">
+        <span class="pulse-dot"></span>
+        <span id="engineStatusText">Connecting C++20 Engine...</span>
+      </div>
+
+      <label class="control-inline">
+        <span id="lblScenario">Scenario</span>
+        <select id="presetSelect"></select>
+      </label>
+
+      <div class="seed-group">
+        <label id="lblSeed" for="seedInput">Seed</label>
+        <input id="seedInput" type="number" value="42" min="1" max="99999">
+        <button id="btnGenerate" class="btn btn-secondary">Random Map</button>
+      </div>
+
+      <button id="btnBenchmark" class="btn btn-primary">Compare Solvers</button>
+
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button id="btnLangEn" class="lang-btn active" data-lang="en">EN</button>
+        <button id="btnLangTr" class="lang-btn" data-lang="tr">TR</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="stage-column">
+      <div class="toolbar card">
+        <div class="solver-tabs" role="tablist" aria-label="Planning Algorithm">
+          <button class="solver-tab active" data-algo="cbs" id="tabCbs">CBS (Best &amp; Safe)</button>
+          <button class="solver-tab" data-algo="prioritized" id="tabPrio">Prioritized A*</button>
+          <button class="solver-tab" data-algo="astar" id="tabAstar">A* (Single)</button>
+          <button class="solver-tab" data-algo="dijkstra" id="tabDijkstra">Dijkstra</button>
+        </div>
+
+        <div class="toolbar-actions">
+          <label class="toggle-chip">
+            <input type="checkbox" id="chkFrontier" checked>
+            <span id="lblFrontier">Explored Area</span>
+          </label>
+          <label class="toggle-chip">
+            <input type="checkbox" id="chkTrails" checked>
+            <span id="lblTrails">Show Paths</span>
+          </label>
+          <button id="btnToggleEditor" class="btn btn-secondary">Edit Map</button>
+          <button id="btnRawMap" class="btn btn-ghost">Map Text</button>
+        </div>
+      </div>
+
+      <div id="editorPalette" class="editor-palette card hidden">
+        <div class="palette-section">
+          <span id="lblTerrainBrush" class="palette-label">Terrain Brush:</span>
+          <div class="brush-group" id="terrainBrushes"></div>
+        </div>
+        <div class="palette-section">
+          <span id="lblRoverBrush" class="palette-label">Place / Remove Rover:</span>
+          <div class="brush-group" id="roverBrushes"></div>
+        </div>
+        <div class="palette-actions">
+          <label class="inline-num"><span id="lblEditEnergy">Energy</span> <input id="editEnergyInput" type="number" value="20" min="5" max="99"></label>
+          <button id="btnSolveEdited" class="btn btn-primary">Solve Map</button>
+        </div>
+      </div>
+
+      <div class="canvas-wrapper card">
+        <canvas id="mapCanvas"></canvas>
+        <div id="errorBanner" class="error-banner hidden"></div>
+      </div>
+
+      <div class="playback-bar card">
+        <div class="playback-buttons">
+          <button id="btnReset" class="btn btn-secondary">Reset</button>
+          <button id="btnStepBack" class="btn btn-secondary">Prev</button>
+          <button id="btnPlay" class="btn btn-accent">Play</button>
+          <button id="btnStepForward" class="btn btn-secondary">Next</button>
+          <button id="btnEnd" class="btn btn-secondary">End</button>
+        </div>
+
+        <div class="speed-control">
+          <span id="lblSpeed">Speed</span>
+          <input id="speedSlider" type="range" min="1" max="10" value="5">
+          <span id="speedLabel">2.5x</span>
+        </div>
+
+        <div class="tick-readout">
+          <span id="tickCounter">Step 0 / 0</span>
+          <span id="frontierStatus" class="frontier-pill"></span>
+        </div>
+      </div>
+
+      <div class="event-log card">
+        <div class="card-title-row">
+          <h3 id="hdrStepLog">Step Log</h3>
+          <span id="logTickBadge" class="badge-muted">t = 0</span>
+        </div>
+        <div id="tickEvents" class="tick-events-list"></div>
+      </div>
+    </section>
+
+    <aside class="telemetry-column">
+      <div class="card">
+        <div class="card-title-row">
+          <h3 id="hdrSummary">Run Summary</h3>
+          <span id="collisionBadge" class="status-pill ok">0 Collisions (Safe)</span>
+        </div>
+        <div class="metrics-grid">
+          <div class="metric-tile">
+            <span id="lblMTime" class="metric-label">Plan Time</span>
+            <strong id="mTime" class="metric-value">—</strong>
+          </div>
+          <div class="metric-tile">
+            <span id="lblMNodes" class="metric-label">Cells Checked</span>
+            <strong id="mNodes" class="metric-value">—</strong>
+          </div>
+          <div class="metric-tile">
+            <span id="lblMDelivered" class="metric-label">Delivered</span>
+            <strong id="mDelivered" class="metric-value accent">—</strong>
+          </div>
+          <div class="metric-tile">
+            <span id="lblMEnergy" class="metric-label">Energy Used</span>
+            <strong id="mEnergySpent" class="metric-value">—</strong>
+          </div>
+          <div class="metric-tile">
+            <span id="lblMMakespan" class="metric-label">Total Steps</span>
+            <strong id="mMakespan" class="metric-value">—</strong>
+          </div>
+          <div class="metric-tile">
+            <span id="lblMConflicts" class="metric-label">Conflicts Fixed</span>
+            <strong id="mConflicts" class="metric-value">—</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title-row">
+          <h3 id="hdrFleet">Rover Fleet</h3>
+          <span id="fleetSummary" class="badge-muted">0 Rovers</span>
+        </div>
+        <div id="roverCards" class="rover-cards"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title-row">
+          <h3 id="hdrBenchmark">Solver Comparison</h3>
+          <span id="benchmarkMapTag" class="badge-muted">Current Map</span>
+        </div>
+        <div id="benchmarkContainer" class="benchmark-container">
+          <p class="muted-hint">Click "Compare Solvers" to compare Dijkstra, A*, Prioritized A*, and CBS.</p>
+        </div>
+      </div>
+
+      <div class="card legend-card">
+        <h3 id="hdrLegend">Terrain Guide</h3>
+        <div id="terrainLegend" class="legend-grid"></div>
+      </div>
+    </aside>
+  </main>
+
+  <div id="rawMapModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="rawModalTitle">
+    <div class="modal-card">
+      <div class="card-title-row">
+        <h3 id="rawModalTitle">Scenario Map Text (.map)</h3>
+        <button id="btnCloseModal" class="btn btn-ghost">Close</button>
+      </div>
+      <textarea id="rawMapTextarea" spellcheck="false"></textarea>
+      <div class="modal-footer">
+        <button id="btnLoadRawMap" class="btn btn-primary">Load &amp; Solve</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
